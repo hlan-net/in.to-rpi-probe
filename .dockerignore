@@ -1,0 +1,7 @@
+*
+!dist/
+!dist/linux-amd64/
+!dist/linux-amd64/in.to-rpi-probe
+!dist/linux-arm64/
+!dist/linux-arm64/in.to-rpi-probe
+!Dockerfile

@@ -1,0 +1,21 @@
+[Unit]
+Description=in.to/rpi-probe MCP measurement service
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=i2c
+EnvironmentFile=-/etc/default/in.to-rpi-probe
+ExecStart=/usr/bin/in.to-rpi-probe
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/i2c-1 rw
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,40 @@
+name: Build and verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Resolve modules and test
+        run: |
+          go mod tidy
+          go vet ./...
+          go test -race ./...
+      - name: Build native packages
+        run: |
+          for arch in armhf arm64 amd64; do
+            sh scripts/build-deb.sh "$arch"
+            dpkg-deb --info dist/*_"$arch".deb
+          done
+      - name: Verify container builds
+        run: |
+          for arch in amd64 arm64; do
+            sh scripts/build-binary.sh "$arch"
+            docker buildx build --platform "linux/$arch" --load -t "probe:$arch" .
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-debs-and-module-lock
+          path: |
+            dist/*.deb
+            go.mod
+            go.sum
